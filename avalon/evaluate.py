@@ -40,8 +40,10 @@ class PolicyAgent:
         mask = torch.from_numpy(env.legal_mask())[None]
         logits, _ = self.model(obs, mask)
         if self.greedy:
+            self.last_entropy = 0.0
             return int(logits[0].argmax())
         p = torch.softmax(logits[0], -1).numpy().astype(np.float64)
+        self.last_entropy = float(-(p[p > 0] * np.log(p[p > 0])).sum())
         return int(self.rng.choice(len(p), p=p / p.sum()))
 
 

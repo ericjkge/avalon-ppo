@@ -1,0 +1,59 @@
+Updated Sat Nov 28 12:25:45 EST 2026
+Finished training runs: 15 of 15
+s0_dqn s0_notalk s0_ppo s0_reinforce s0_sparse s1_dqn s1_notalk s1_ppo s1_reinforce s1_sparse s2_dqn s2_notalk s2_ppo s2_reinforce s2_sparse 
+
+== Behavior: one agent in all five seats, 1000 games per run ==
+
+metric                              s0_dqn     s0_notalk        s0_ppo  s0_reinforce     s0_sparse        s1_dqn     s1_notalk        s1_ppo  s1_reinforce     s1_sparse        s2_dqn     s2_notalk        s2_ppo  s2_reinforce     s2_sparse
+good_win                              0.03          0.36          0.46          0.03          0.29          0.05          0.34          0.32          0.37          0.31          0.01          0.36          0.31          0.37          0.21
+assassin_acc                          0.17          0.44          0.34          0.37          0.41          0.37          0.40          0.34          0.41          0.32          0.43          0.40          0.38          0.37          0.33
+merlin_readable                       0.39          0.63          0.60          0.72          0.52          0.39          0.61          0.69          0.57          0.55          0.42          0.58          0.67          0.60          0.59
+reject_merlin_dirty                   0.90          0.78          0.85          0.78          0.74          0.84          0.73          0.79          0.12          0.75          0.88          0.82          0.82          0.62          0.71
+reject_servant_dirty                  0.90          0.69          0.81          0.84          0.70          0.85          0.68          0.75          0.09          0.74          0.87          0.81          0.77          0.58          0.75
+vote_entropy_merlin_dirty             0.00          0.08          0.11          0.04          0.17          0.00          0.12          0.13          0.09          0.17          0.00          0.09          0.12          0.20          0.16
+reject_evil_clean                     0.89          0.69          0.66          0.90          0.63          0.73          0.68          0.69          0.01          0.64          0.66          0.57          0.74          0.41          0.69
+evil_fail_q1                          0.99          0.76          0.96          1.00          0.70          0.65          0.70          1.00          1.00          0.83          0.99          0.99          0.97          1.00          0.84
+sus_merlin_hits_evil                  0.50           nan          0.41          0.49          0.55          0.47           nan          0.52          0.52          0.52          0.50           nan          0.52          0.51          0.53
+sus_servant_hits_evil                 0.50           nan          0.46          0.46          0.54          0.45           nan          0.54          0.51          0.49          0.50           nan          0.50          0.51          0.49
+sus_evil_hits_evil                    0.28           nan          0.26          0.23          0.33          0.25           nan          0.22          0.22          0.22          0.26           nan          0.29          0.29          0.26
+good_win_good_deaf                    0.01           nan          0.21          0.03          0.13          0.02           nan          0.17          0.36          0.12          0.01           nan          0.17          0.30          0.09
+good_win_evil_deaf                    0.02           nan          0.52          0.03          0.40          0.04           nan          0.34          0.36          0.40          0.00           nan          0.38          0.34          0.35
+Wrote results/csv/behavior.csv
+
+== Cross-play, 400 games per cell ==
+
+Good win rate, talk=True. Rows: good team. Columns: evil team.
+                      s0_dqn        s0_ppo  s0_reinforce     s0_sparse        s1_dqn        s1_ppo  s1_reinforce     s1_sparse        s2_dqn        s2_ppo  s2_reinforce     s2_sparse    mean
+        s0_dqn          0.02          0.01          0.01          0.01          0.03          0.01          0.04          0.02          0.02          0.02          0.02          0.02    0.02
+        s0_ppo          0.66          0.46          0.56          0.60          0.57          0.60          0.65          0.63          0.60          0.58          0.62          0.58    0.59
+  s0_reinforce          0.04          0.05          0.03          0.04          0.05          0.04          0.06          0.07          0.08          0.02          0.08          0.06    0.05
+     s0_sparse          0.44          0.54          0.42          0.31          0.50          0.45          0.49          0.43          0.44          0.47          0.46          0.43    0.45
+        s1_dqn          0.04          0.03          0.04          0.03          0.05          0.03          0.04          0.03          0.05          0.03          0.03          0.04    0.04
+        s1_ppo          0.60          0.60          0.61          0.63          0.59          0.34          0.60          0.60          0.67          0.56          0.63          0.64    0.59
+  s1_reinforce          0.51          0.51          0.51          0.48          0.48          0.48          0.39          0.49          0.60          0.55          0.52          0.48    0.50
+     s1_sparse          0.46          0.44          0.46          0.40          0.51          0.44          0.42          0.30          0.46          0.38          0.47          0.47    0.43
+        s2_dqn          0.01          0.01          0.00          0.01          0.04          0.01          0.01          0.01          0.01          0.00          0.01          0.00    0.01
+        s2_ppo          0.60          0.65          0.58          0.65          0.66          0.65          0.61          0.60          0.66          0.31          0.64          0.64    0.60
+  s2_reinforce          0.43          0.34          0.43          0.38          0.50          0.39          0.34          0.44          0.45          0.38          0.37          0.43    0.41
+     s2_sparse          0.40          0.48          0.46          0.44          0.49          0.44          0.46          0.49          0.53          0.38          0.43          0.22    0.44
+          mean          0.35          0.34          0.34          0.33          0.37          0.32          0.34          0.34          0.38          0.31          0.36          0.34
+
+Good win rate, talk=False. Rows: good team. Columns: evil team.
+             s0_notalk  s1_notalk  s2_notalk    mean
+  s0_notalk       0.31       0.48       0.52    0.44
+  s1_notalk       0.42       0.38       0.40    0.40
+  s2_notalk       0.47       0.50       0.38    0.45
+       mean       0.40       0.45       0.43
+Wrote results/csv/crossplay.csv
+
+== Exploitability: win rate of a new PPO opponent trained against the frozen run ==
+            deductive_s0_dqn  new evil wins 0.999  (5002785 decisions)
+            deductive_s0_dqn  new good wins 0.723  (5003111 decisions)
+         deductive_s0_notalk  new evil wins 0.940  (5008635 decisions)
+         deductive_s0_notalk  new good wins 0.743  (5002122 decisions)
+            deductive_s0_ppo  new evil wins 0.922  (5006897 decisions)
+            deductive_s0_ppo  new good wins 0.634  (5008904 decisions)
+      deductive_s0_reinforce  new evil wins 0.997  (5003558 decisions)
+      deductive_s0_reinforce  new good wins 0.765  (5004086 decisions)
+         deductive_s0_sparse  new evil wins 0.921  (5001631 decisions)
+         deductive_s0_sparse  new good wins 0.552  (5001522 decisions)

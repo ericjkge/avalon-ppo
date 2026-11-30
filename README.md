@@ -98,7 +98,7 @@ DQN has a smaller budget because it is about twice as slow per decision. It reus
 
 There is no fixed "correct" opponent in a hidden-role game, and winning against the agents you trained with can mean you only learned to counter them. So we compare agents three ways, none of which depends on a hand-written opponent.
 
-> **Status:** the game, the three trainers and the run queue are built and tested. The evaluation scripts below are not written yet.
+> **Status:** all 15 training runs have finished. `scripts/eval_all.sh` runs the three evaluations below and writes `results/RESULTS.txt` and `results/figures/`.
 
 **1. Cross-play.** Every agent's good team plays every agent's evil team, including other seeds of the same method. This gives a table of good-side win rates. An agent that wins only against its own training partners shows a strong diagonal and weak rows elsewhere. The row and column averages rank the methods as good and as evil.
 
@@ -132,6 +132,88 @@ Written before the results, so they can be checked.
 
 The repo has rule-based Easy, Medium and Hard bots ([avalon/bots.py](avalon/bots.py)) from the earlier experiment. Training logs each run's win rate against the Hard bots as a quick sign that the run is improving. These numbers are not part of the comparison.
 
+## Results
+
+All 15 runs finished. Full tables are in [results/RESULTS.txt](results/RESULTS.txt), raw numbers in [results/csv/](results/csv/), figures in [results/figures/](results/figures/). Behavior numbers come from 1,000 games per run with one agent in all five seats. Cross-play uses 400 games per matchup.
+
+### 1. PPO is the only method that reliably learns the good side
+
+Good's win rate in cross-play, averaged over every opposing evil team:
+
+| Good team | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| PPO | 0.59 | 0.59 | 0.60 |
+| PPO, no quest bonus | 0.45 | 0.43 | 0.44 |
+| PPO, no talk (played only against no-talk evil) | 0.44 | 0.40 | 0.45 |
+| REINFORCE | 0.05 | 0.50 | 0.41 |
+| DQN | 0.02 | 0.04 | 0.01 |
+
+![Cross-play](results/figures/crossplay.png)
+
+- **REINFORCE is unstable.** Seed 0 collapsed. Seed 1 wins by approving nearly everything: its Merlin rejects 12% of teams with an evil player. Seed 2 lands in between. The training curves swing between 0 and 0.4.
+- **DQN's good side never learns.** 92–98% of its games end in three failed quests. Its evil side is no weaker than the others: the column averages of the table are all 0.31–0.38.
+- **The quest bonus helps good.** Removing it lowers PPO's good win rate from about 0.59 to 0.44.
+
+![Training curves](results/figures/curves.png)
+
+### 2. Every good team is highly exploitable, including PPO's
+
+Win rate of a new PPO opponent trained for 5M decisions against the frozen seed-0 agent:
+
+| Frozen agent | New evil wins | New good wins |
+|---|---|---|
+| PPO | 0.92 | 0.63 |
+| PPO, no quest bonus | 0.92 | 0.55 |
+| PPO, no talk | 0.94 | 0.74 |
+| REINFORCE | 1.00 | 0.77 |
+| DQN | 1.00 | 0.72 |
+
+PPO's good team wins about 0.59 against every evil team that came out of self-play, and loses 92% of games to an evil team trained against it. Cross-play win rate alone would have ranked PPO's good team as strong.
+
+![Exploitability](results/figures/exploit.png)
+
+### 3. No method learned balanced play
+
+| | PPO | REINFORCE | DQN |
+|---|---|---|---|
+| Classifier picks Merlin (chance 0.33) | 0.60–0.69 | 0.57–0.72 | 0.39–0.42 |
+| The agent's own Assassin picks Merlin (chance 0.33) | 0.34–0.38 | 0.37–0.41 | 0.17–0.43 |
+| Merlin's vote randomness on a team with evil (max 0.69) | 0.11–0.13 | 0.04–0.20 | 0.00 |
+
+- **Merlin is readable but not read.** A simple classifier finds PPO's Merlin about 65% of the time from public behavior. PPO's own Assassin does no better than chance. Self-play did not push good to hide Merlin, because its own evil side never learned to punish the leak.
+- **The leak is in proposals.** PPO's Merlin puts an evil player on the team 21–26% of the time. Servants do so 48–55% of the time. Servants are not acting as candidate Merlins.
+- **Votes are close to deterministic** for every method, and exactly deterministic for DQN.
+- DQN's low classifier score is not concealment. Its good team loses so early that there is little behavior to read.
+
+![Behavior](results/figures/behavior.png)
+
+### 4. Talk is used, but not to accuse truthfully
+
+- Merlin's and Servants' accusations name an evil player about half the time, which is the rate for random picks. Merlin does not leak through accusations.
+- PPO's good win rate still falls from 0.36 to 0.18 when good hears random statements in place of the real ones. Evil hearing random statements changes little. Agents pass only 0–7% of the time.
+- Each PPO good team does worse against the evil it trained with (0.31–0.46) than against any other run's evil (0.56–0.67).
+
+Our reading, which nothing here tests directly: each good team settles on its own talk convention, and only the evil side that trained alongside it has adapted to it.
+
+![Talk](results/figures/talk.png)
+
+### How the predictions held up
+
+| Prediction | Outcome |
+|---|---|
+| PPO learns a mixed strategy | Wrong. Its votes are nearly deterministic and its Merlin is readable. |
+| REINFORCE learns the same strategy more slowly | Wrong in kind. It is unstable, and its three seeds end in three different places. |
+| DQN is the most readable and most exploitable | Half right. It is fully exploitable (new evil wins 1.00), but it fails because its good side never learns, not because a deterministic Merlin is read. |
+| Without the quest bonus, evil passes more early quests and good protects Merlin more | First half holds (evil plays Fail on quest 1 in 79% of chances, against 98%). Good wins less overall. |
+| Talk carries little information | Wrong for PPO. Scrambling what good hears halves its win rate. |
+
+### Limits
+
+- Exploitability was measured on seed 0 only, with one exploiter per side, so those numbers have no spread.
+- DQN trained for 10M decisions and the others for 40M.
+- The no-talk runs can only play each other, so their cross-play numbers are not against the same opponents as the other rows.
+- The Merlin classifier is linear on 11 hand-picked features. A stronger classifier could only read Merlin more often.
+
 ## How to run
 
 ```bash
@@ -153,7 +235,20 @@ Single runs:
 
 Each run writes `config.json`, `log.csv`, periodic checkpoints and a final `model.pt` to `results/runs/deductive_s<seed><tag>/`. A run refuses to start if its folder is not empty, so delete a half-finished folder before rerunning. `scripts/run_all.sh` skips runs that already have a `model.pt`.
 
-On an 8-core laptop with five runs in parallel, a 40M-decision run takes roughly six hours.
+On an 8-core laptop with five runs in parallel, a 40M-decision run takes six to eight hours.
+
+Evaluation:
+
+```bash
+sh scripts/eval_all.sh       # everything below, then results/RESULTS.txt and results/figures/
+
+.venv/bin/python -m scripts.behavior --games 1000     # behavior metrics per run
+.venv/bin/python -m scripts.crossplay --games 400     # good team x evil team win rates
+.venv/bin/python -m scripts.exploit --target results/runs/deductive_s0_ppo --side evil --steps 5000000
+.venv/bin/python -m scripts.figures                   # plots from the above
+```
+
+`eval_all.sh` can be started while training is still running. It refreshes the summary each time a run finishes and trains the exploiters once the queue is empty. Behavior and cross-play results are cached in `results/cache/`.
 
 ## Repo layout
 
@@ -167,11 +262,17 @@ avalon/
   ppo.py        parallel self-play games, GAE, PPO and REINFORCE updates
   pool.py       saved copies of the network used as opponents
   evaluate.py   game runner and win-rate helpers
+  analysis.py   loads trained runs, logs games, computes the behavior metrics
 scripts/
   train.py      PPO and REINFORCE
   train_dqn.py  Double DQN
   run_all.sh    the full queue of runs
+  behavior.py   behavior metrics and the scrambled-talk test
+  crossplay.py  good team x evil team win-rate table
+  exploit.py    trains a new PPO opponent against one frozen run
+  figures.py    plots
+  eval_all.sh   runs all of the evaluation
   eval.py, plot.py, bot_table.py   from the earlier experiment
-tests/          rules, talk round, bots, rollouts
-results/        runs and logs (not in git)
+tests/          rules, talk round, bots, rollouts, analysis
+results/        RESULTS.txt, csv/ and figures/ are in git; runs, logs and caches are not
 ```

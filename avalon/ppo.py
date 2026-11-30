@@ -18,7 +18,7 @@ class Collector:
     Only decisions made by the current network are kept for training."""
 
     def __init__(self, model, pool, condition, n_envs, seed, p_selfplay=0.5, gamma=1.0, lam=0.95,
-                 talk=True, quest_bonus=0.2):
+                 talk=True, quest_bonus=0.2, fixed=None):
         if n_envs < 1:
             raise ValueError("n_envs must be positive")
         self.model, self.pool, self.condition = model, pool, condition
@@ -26,6 +26,9 @@ class Collector:
         self.envs = [AvalonEnv(seed * 10_000 + i, talk=talk) for i in range(n_envs)]
         self.p_selfplay, self.gamma, self.lam = p_selfplay, gamma, lam
         self.quest_bonus = quest_bonus  # reward per quest that goes a seat's way
+        # fixed = (frozen network, side): the current network always plays `side` against it.
+        # A frozen network with a true `greedy` attribute plays its highest output.
+        self.fixed = fixed
         self.ctrl = [None] * n_envs
         self.traj = [None] * n_envs
         self.stats = defaultdict(int)
@@ -34,6 +37,10 @@ class Collector:
         env = self.envs[i].reset()
         self.traj[i] = [[] for _ in range(N_PLAYERS)]
         snap = None
+        if self.fixed is not None:
+            frozen, side = self.fixed
+            self.ctrl[i] = [CURRENT if env.side(s) == side else frozen for s in range(N_PLAYERS)]
+            return
         if len(self.pool) and self.rng.random() >= self.p_selfplay:
             snap = self.pool.sample(self.rng)
         if snap is None:
@@ -104,6 +111,8 @@ class Collector:
                 logits, values = net(obs, mask)
                 dist = Categorical(logits=logits)
                 a = dist.sample()
+                if ctrl is not CURRENT and getattr(net, "greedy", False):
+                    a = logits.argmax(1)
                 logp = dist.log_prob(a)
                 if ctrl is CURRENT:
                     steps += len(items)
