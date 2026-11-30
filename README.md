@@ -181,7 +181,18 @@ PPO's good team wins about 0.59 against every evil team that came out of self-pl
 | Merlin's vote randomness on a team with evil (max 0.69) | 0.11–0.13 | 0.04–0.20 | 0.00 |
 
 - **Merlin is readable but not read.** A simple classifier finds PPO's Merlin about 65% of the time from public behavior. PPO's own Assassin does no better than chance. Self-play did not push good to hide Merlin, because its own evil side never learned to punish the leak.
-- **The leak is in proposals.** PPO's Merlin puts an evil player on the team 21–26% of the time. Servants do so 48–55% of the time. Servants are not acting as candidate Merlins.
+- **The main leak is proposals.** PPO's Merlin puts an evil player on the team 21–26% of the time. Servants do so 48–55% of the time. As leaders, Servants are not acting as candidate Merlins.
+- **Votes leak less, because Servants already vote like Merlin.** PPO's Merlin rejects 79–85% of teams with evil on them and Servants reject 75–81%. On teams without evil, both reject about half.
+
+Accuracy of the classifier when it sees only one kind of behavior (PPO, 3,000 games per seed, chance 0.33, from `scripts/leak.py`):
+
+| Classifier sees | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| Everything | 0.62 | 0.73 | 0.73 |
+| Proposals only | 0.60 | 0.71 | 0.63 |
+| Votes only | 0.50 | 0.44 | 0.54 |
+| Talk only | 0.42 | 0.43 | 0.36 |
+
 - **Votes are close to deterministic** for every method, and exactly deterministic for DQN.
 - DQN's low classifier score is not concealment. Its good team loses so early that there is little behavior to read.
 
@@ -270,6 +281,7 @@ scripts/
   behavior.py   behavior metrics and the scrambled-talk test
   crossplay.py  good team x evil team win-rate table
   exploit.py    trains a new PPO opponent against one frozen run
+  leak.py       which behavior (votes, proposals, talk) gives Merlin away
   figures.py    plots
   eval_all.sh   runs all of the evaluation
   eval.py, plot.py, bot_table.py   from the earlier experiment

@@ -176,11 +176,14 @@ def _merlin_features(rec):
     return x / max(len(rec["proposals"]), 1), good.index(rec["merlin"])
 
 
-def merlin_readability(records, seed=0, steps=400):
+def merlin_readability(records, seed=0, steps=400, cols=None):
     """Held-out accuracy of a linear scorer that picks Merlin out of the three good
-    players from their public behavior. Chance is 1/3."""
+    players from their public behavior. Chance is 1/3. `cols` limits the scorer to
+    those FEATURES indices, to find which kind of behavior gives Merlin away."""
     data = [_merlin_features(r) for r in records]
     x = torch.from_numpy(np.stack([d[0] for d in data]))
+    if cols is not None:
+        x = x[..., list(cols)]
     y = torch.tensor([d[1] for d in data])
     perm = torch.randperm(len(y), generator=torch.Generator().manual_seed(seed))
     cut = int(0.7 * len(y))
