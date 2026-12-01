@@ -1,0 +1,1 @@
+{"run": "s2_reinforce", "games": 3000, "all": 0.6788889169692993, "only_votes": 0.402222216129303, "without_votes": 0.6633333563804626, "only_proposals": 0.6244444251060486, "without_proposals": 0.4566666781902313, "only_talk": 0.425555557012558, "without_talk": 0.6611111164093018}

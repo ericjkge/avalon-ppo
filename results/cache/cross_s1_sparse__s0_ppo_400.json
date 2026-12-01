@@ -1,0 +1,1 @@
+{"good": "s1_sparse", "evil": "s0_ppo", "talk": true, "games": 400, "good_win": 0.4425, "assassin_reached": 0.6875, "assassin_acc": 0.3564, "end_three_fails": 0.3125}

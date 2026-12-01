@@ -1,0 +1,1 @@
+{"run": "s1_ppo", "games": 3000, "all": 0.7266666889190674, "only_votes": 0.4444444477558136, "without_votes": 0.7077777981758118, "only_proposals": 0.7133333086967468, "without_proposals": 0.49000000953674316, "only_talk": 0.4322222173213959, "without_talk": 0.7388888597488403}
