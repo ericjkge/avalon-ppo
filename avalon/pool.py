@@ -1,4 +1,4 @@
-"""Opponent pool: frozen past copies of the network (PLAN.md section 5)."""
+"""Opponent pool: frozen past copies of the network."""
 
 import copy
 from collections import deque

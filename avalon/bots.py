@@ -1,4 +1,4 @@
-"""Rule-based Easy / Medium / Hard bots (see PLAN.md section 6).
+"""Rule-based Easy / Medium / Hard bots.
 
 Bots read the env directly but only use information their role is entitled to:
 the public history, their own role, and (for Merlin and evil) the evil team.

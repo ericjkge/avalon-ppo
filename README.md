@@ -7,8 +7,6 @@ A CS 1840 mini project. We train agents to play 5-player Avalon by self-play wit
 **Independent variable:** the training method (plus two single-change variants of PPO).
 **Dependent variables:** how readable each agent's hidden role is, how exploitable the agent is, and how it fares against the other agents.
 
-> The earlier version of this project asked whether a belief input helps PPO. That experiment is recorded in [PLAN.md](PLAN.md) and [LOG.md](LOG.md), which describe the old rules and are not updated for this one.
-
 ## Why this question
 
 Two facts about how Avalon is played well motivate the design.
@@ -130,7 +128,7 @@ Written before the results, so they can be checked.
 
 ### Sanity check only
 
-The repo has rule-based Easy, Medium and Hard bots ([avalon/bots.py](avalon/bots.py)) from the earlier experiment. Training logs each run's win rate against the Hard bots as a quick sign that the run is improving. These numbers are not part of the comparison.
+The repo has rule-based Easy, Medium and Hard bots ([avalon/bots.py](avalon/bots.py)). Training logs each run's win rate against the Hard bots as a quick sign that the run is improving. These numbers are not part of the comparison.
 
 ## Results
 
@@ -284,7 +282,6 @@ scripts/
   leak.py       which behavior (votes, proposals, talk) gives Merlin away
   figures.py    plots
   eval_all.sh   runs all of the evaluation
-  eval.py, plot.py, bot_table.py   from the earlier experiment
 tests/          rules, talk round, bots, rollouts, analysis
 results/        RESULTS.txt, csv/ and figures/ are in git; runs, logs and caches are not
 ```

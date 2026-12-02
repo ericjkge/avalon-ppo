@@ -1,4 +1,4 @@
-"""MLP actor-critic shared by all roles (PLAN.md section 4)."""
+"""MLP actor-critic shared by all roles."""
 
 import numpy as np
 import torch
